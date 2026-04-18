@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoBite</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --sage: #3d6b47; --sage-light: #5a8c65; --sage-pale: #e8f0e9; --sage-mid: #c4dbc8;
+    --cream: #faf7f2; --warm-white: #fff9f2; --charcoal: #1e2419; --mid: #4a5245;
+    --muted: #7a8475; --accent: #c8703a; --accent-light: #f5ddd0;
+    --border: rgba(61,107,71,0.15); --radius: 16px; --radius-sm: 10px; --radius-lg: 28px;
+    --transition: 0.25s cubic-bezier(0.4,0,0.2,1);
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--charcoal); font-size: 16px; line-height: 1.65; overflow-x: hidden; }
+  h1, h2, h3, h4 { font-family: 'Fraunces', serif; font-weight: 600; line-height: 1.2; }
+  a { color: inherit; text-decoration: none; }
+  img { display: block; max-width: 100%; }
+  .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  .section { padding: 96px 0; }
+  .section-sm { padding: 64px 0; }
+  .tag { display: inline-flex; align-items: center; gap: 6px; background: var(--sage-pale); color: var(--sage); font-size: 12px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; padding: 6px 14px; border-radius: 100px; margin-bottom: 20px; }
+  .tag::before { content: ''; width: 6px; height: 6px; background: var(--sage); border-radius: 50%; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 28px; border-radius: 100px; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer; transition: all var(--transition); border: none; text-decoration: none; }
+  .btn-primary { background: var(--sage); color: #fff; }
+  .btn-primary:hover { background: var(--sage-light); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(61,107,71,0.25); }
+  .btn-outline { background: transparent; color: var(--sage); border: 1.5px solid var(--sage); }
+  .btn-outline:hover { background: var(--sage-pale); transform: translateY(-1px); }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-accent:hover { background: #b5602f; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(200,112,58,0.25); }
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: rgba(250,247,242,0.88); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); transition: background var(--transition); }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-family: 'Fraunces', serif; font-size: 22px; font-weight: 600; color: var(--sage); }
+  .logo-icon { width: 34px; height: 34px; background: var(--sage); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .nav-links { display: flex; align-items: center; gap: 36px; list-style: none; }
+  .nav-links a { font-size: 14px; font-weight: 500; color: var(--mid); transition: color var(--transition); }
+  .nav-links a:hover { color: var(--sage); }
+  .nav-cta { display: flex; align-items: center; gap: 12px; }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; }
+  .hamburger span { width: 24px; height: 2px; background: var(--charcoal); border-radius: 2px; transition: all var(--transition); }
+  .mobile-menu { display: none; position: fixed; top: 68px; left: 0; right: 0; background: var(--warm-white); border-bottom: 1px solid var(--border); padding: 24px; flex-direction: column; gap: 16px; z-index: 99; }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a { font-size: 16px; font-weight: 500; color: var(--mid); padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .page { display: none; }
+  .page.active { display: block; }
+  .hero { min-height: 100vh; display: flex; align-items: center; padding-top: 68px; position: relative; overflow: hidden; }
+  .hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 80% 60% at 70% 30%, rgba(90,140,101,0.12) 0%, transparent 70%), radial-gradient(ellipse 50% 50% at 20% 80%, rgba(200,112,58,0.06) 0%, transparent 60%); pointer-events: none; }
+  .hero-dots { position: absolute; top: 0; right: 0; width: 45%; height: 100%; background-image: radial-gradient(circle, rgba(61,107,71,0.12) 1.5px, transparent 1.5px); background-size: 28px 28px; pointer-events: none; }
+  .hero-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; padding: 80px 0; }
+  .hero-eyebrow { font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sage); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+  .hero-eyebrow::before { content: ''; width: 32px; height: 1.5px; background: var(--sage); }
+  .hero-title { font-size: clamp(40px, 5vw, 68px); color: var(--charcoal); margin-bottom: 24px; line-height: 1.08; }
+  .hero-title em { font-style: italic; color: var(--sage); }
+  .hero-sub { font-size: 18px; color: var(--muted); max-width: 440px; margin-bottom: 40px; line-height: 1.65; }
+  .hero-ctas { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 48px; }
+  .hero-stats { display: flex; gap: 32px; }
+  .hero-stat strong { display: block; font-family: 'Fraunces', serif; font-size: 28px; font-weight: 600; color: var(--sage); }
+  .hero-stat span { font-size: 13px; color: var(--muted); }
+  .hero-visual { position: relative; display: flex; justify-content: center; }
+  .phone-mockup { width: 260px; background: var(--charcoal); border-radius: 36px; padding: 12px; box-shadow: 0 40px 80px rgba(30,36,25,0.2); position: relative; z-index: 2; }
+  .phone-screen { background: var(--warm-white); border-radius: 26px; overflow: hidden; padding: 20px 16px; }
+  .phone-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .phone-logo { font-family: 'Fraunces', serif; font-size: 16px; color: var(--sage); font-weight: 600; }
+  .phone-location { font-size: 11px; color: var(--muted); }
+  .phone-search { background: var(--sage-pale); border-radius: 10px; padding: 9px 12px; font-size: 11px; color: var(--muted); margin-bottom: 16px; display: flex; align-items: center; gap: 6px; }
+  .phone-deal-card { background: #fff; border-radius: 12px; overflow: hidden; margin-bottom: 10px; border: 1px solid var(--border); }
+  .phone-deal-img { height: 76px; background: linear-gradient(135deg, var(--sage-pale), var(--sage-mid)); display: flex; align-items: center; justify-content: center; font-size: 28px; }
+  .phone-deal-body { padding: 10px 12px; }
+  .phone-deal-name { font-size: 12px; font-weight: 500; color: var(--charcoal); margin-bottom: 4px; }
+  .phone-deal-meta { display: flex; align-items: center; justify-content: space-between; }
+  .phone-deal-shop { font-size: 10px; color: var(--muted); }
+  .phone-deal-price { font-family: 'Fraunces', serif; font-size: 13px; color: var(--sage); font-weight: 600; }
+  .phone-deal-price s { font-size: 10px; color: var(--muted); margin-right: 4px; font-family: 'DM Sans', sans-serif; font-weight: 400; }
+  .floating-card { position: absolute; background: #fff; border-radius: 14px; padding: 12px 16px; box-shadow: 0 12px 32px rgba(30,36,25,0.1); border: 1px solid var(--border); font-size: 13px; animation: float 4s ease-in-out infinite; z-index: 3; }
+  .floating-card-1 { top: 10%; left: -60px; animation-delay: 0s; }
+  .floating-card-2 { bottom: 15%; right: -50px; animation-delay: 2s; }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  .float-icon { font-size: 20px; margin-bottom: 4px; }
+  .float-label { font-size: 11px; color: var(--muted); }
+  .float-value { font-size: 15px; font-weight: 500; color: var(--sage); }
+  .hiw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 64px; }
+  .hiw-panel { background: var(--warm-white); border-radius: var(--radius-lg); padding: 48px 40px; border: 1px solid var(--border); position: relative; overflow: hidden; }
+  .hiw-panel::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--sage); border-radius: 4px 4px 0 0; }
+  .hiw-panel.accent::before { background: var(--accent); }
+  .hiw-panel-label { font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sage); margin-bottom: 8px; }
+  .hiw-panel.accent .hiw-panel-label { color: var(--accent); }
+  .hiw-panel h3 { font-size: 26px; margin-bottom: 32px; color: var(--charcoal); }
+  .hiw-steps { display: flex; flex-direction: column; gap: 24px; }
+  .hiw-step { display: flex; gap: 16px; align-items: flex-start; }
+  .step-num { width: 36px; height: 36px; min-width: 36px; background: var(--sage-pale); color: var(--sage); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Fraunces', serif; font-size: 15px; font-weight: 600; }
+  .hiw-panel.accent .step-num { background: var(--accent-light); color: var(--accent); }
+  .step-text h4 { font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500; color: var(--charcoal); margin-bottom: 4px; }
+  .step-text p { font-size: 14px; color: var(--muted); line-height: 1.55; }
+
+  /* clickable step 2 */
+  .step-clickable { cursor: pointer; border-radius: var(--radius-sm); padding: 10px; margin: -10px; transition: background var(--transition); }
+  .step-clickable:hover { background: var(--sage-pale); }
+  .step-clickable .step-text h4 { color: var(--sage); display: flex; align-items: center; gap: 6px; }
+  .step-clickable .step-text h4::after { content: '→'; font-size: 13px; }
+
+  .deals-toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; flex-wrap: wrap; }
+  .filter-chip { padding: 8px 18px; border-radius: 100px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1.5px solid var(--border); background: transparent; color: var(--mid); transition: all var(--transition); font-family: 'DM Sans', sans-serif; }
+  .filter-chip:hover, .filter-chip.active { background: var(--sage); color: #fff; border-color: var(--sage); }
+  .deals-search { flex: 1; min-width: 200px; padding: 10px 18px; border-radius: 100px; border: 1.5px solid var(--border); background: var(--warm-white); font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--charcoal); outline: none; transition: border-color var(--transition); }
+  .deals-search:focus { border-color: var(--sage); }
+  .deals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
+  .deal-card { background: var(--warm-white); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); transition: all var(--transition); cursor: pointer; }
+  .deal-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(30,36,25,0.1); border-color: var(--sage-mid); }
+  .deal-img { height: 160px; display: flex; align-items: center; justify-content: center; font-size: 56px; position: relative; }
+  .deal-badge { position: absolute; top: 12px; right: 12px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 100px; }
+  .deal-body { padding: 20px; }
+  .deal-name { font-family: 'Fraunces', serif; font-size: 18px; font-weight: 600; color: var(--charcoal); margin-bottom: 4px; }
+  .deal-shop { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .deal-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .deal-meta-item { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); background: var(--sage-pale); padding: 4px 10px; border-radius: 100px; }
+  .deal-footer { display: flex; align-items: center; justify-content: space-between; }
+  .deal-price { display: flex; align-items: baseline; gap: 6px; }
+  .deal-price-now { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 600; color: var(--sage); }
+  .deal-price-was { font-size: 13px; color: var(--muted); text-decoration: line-through; }
+  .deal-btn { padding: 8px 18px; background: var(--sage); color: #fff; border-radius: 100px; font-size: 13px; font-weight: 500; border: none; cursor: pointer; transition: all var(--transition); font-family: 'DM Sans', sans-serif; }
+  .deal-btn:hover { background: var(--sage-light); transform: scale(1.04); }
+  .benefits-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 56px; }
+  .benefit-card { background: var(--warm-white); border-radius: var(--radius); padding: 32px 28px; border: 1px solid var(--border); transition: all var(--transition); }
+  .benefit-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(30,36,25,0.08); border-color: var(--sage-mid); }
+  .benefit-icon { width: 52px; height: 52px; background: var(--sage-pale); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 20px; }
+  .benefit-card h3 { font-size: 18px; margin-bottom: 10px; color: var(--charcoal); }
+  .benefit-card p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+  .testimonials-section { background: var(--sage); color: #fff; }
+  .testimonials-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 56px; }
+  .testimonial-card { background: rgba(255,255,255,0.1); border-radius: var(--radius); padding: 28px; border: 1px solid rgba(255,255,255,0.15); }
+  .stars { color: #f5c842; font-size: 14px; margin-bottom: 14px; letter-spacing: 2px; }
+  .testimonial-text { font-size: 15px; line-height: 1.65; color: rgba(255,255,255,0.9); margin-bottom: 20px; }
+  .testimonial-author { display: flex; align-items: center; gap: 12px; }
+  .author-avatar { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; }
+  .author-name { font-weight: 500; font-size: 14px; }
+  .author-role { font-size: 12px; opacity: 0.65; }
+  .partner-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; margin-top: 56px; }
+  .partner-benefits { display: flex; flex-direction: column; gap: 24px; }
+  .partner-benefit { display: flex; gap: 16px; padding: 20px; background: var(--warm-white); border-radius: var(--radius-sm); border: 1px solid var(--border); }
+  .pb-icon { font-size: 24px; width: 48px; height: 48px; background: var(--sage-pale); border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .pb-text h4 { font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500; margin-bottom: 4px; color: var(--charcoal); }
+  .pb-text p { font-size: 13px; color: var(--muted); }
+  .form-card { background: var(--warm-white); border-radius: var(--radius-lg); padding: 40px; border: 1px solid var(--border); }
+  .form-card h3 { font-size: 22px; margin-bottom: 28px; color: var(--charcoal); }
+  .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
+  .form-group label { font-size: 13px; font-weight: 500; color: var(--mid); }
+  .form-group input, .form-group select, .form-group textarea { padding: 12px 16px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--charcoal); background: var(--cream); outline: none; transition: border-color var(--transition); resize: vertical; }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--sage); }
+  .form-success { display: none; text-align: center; padding: 32px; color: var(--sage); }
+  .form-success .success-icon { font-size: 48px; margin-bottom: 12px; }
+  .form-success h3 { color: var(--sage); margin-bottom: 8px; }
+  .about-hero { text-align: center; max-width: 720px; margin: 0 auto 64px; }
+  .about-hero h2 { font-size: clamp(32px, 4vw, 52px); margin-bottom: 20px; }
+  .about-hero p { font-size: 18px; color: var(--muted); }
+  .impact-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 64px; }
+  .impact-card { background: var(--warm-white); border-radius: var(--radius); padding: 28px 20px; text-align: center; border: 1px solid var(--border); }
+  .impact-num { font-family: 'Fraunces', serif; font-size: 36px; font-weight: 600; color: var(--sage); margin-bottom: 6px; }
+  .impact-label { font-size: 13px; color: var(--muted); }
+  .mission-block { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; background: var(--warm-white); border-radius: var(--radius-lg); padding: 56px; border: 1px solid var(--border); }
+  .mission-block h3 { font-size: 30px; margin-bottom: 16px; color: var(--charcoal); }
+  .mission-block p { color: var(--muted); margin-bottom: 16px; line-height: 1.7; }
+  .mission-visual { background: var(--sage-pale); border-radius: var(--radius); padding: 40px; text-align: center; font-size: 80px; }
+  .team-section { margin-top: 64px; }
+  .team-section h3 { font-size: 26px; margin-bottom: 32px; color: var(--charcoal); }
+  .team-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .team-card { background: var(--warm-white); border-radius: var(--radius); padding: 28px; text-align: center; border: 1px solid var(--border); }
+  .team-avatar { width: 72px; height: 72px; border-radius: 50%; background: var(--sage-pale); display: flex; align-items: center; justify-content: center; font-family: 'Fraunces', serif; font-size: 24px; color: var(--sage); margin: 0 auto 14px; border: 3px solid var(--sage-mid); }
+  .team-name { font-family: 'Fraunces', serif; font-size: 18px; color: var(--charcoal); margin-bottom: 4px; }
+  .team-role { font-size: 13px; color: var(--muted); }
+  .section-heading { text-align: center; margin-bottom: 0; }
+  .section-heading h2 { font-size: clamp(28px, 3.5vw, 44px); margin-bottom: 14px; color: var(--charcoal); }
+  .section-heading p { font-size: 17px; color: var(--muted); max-width: 560px; margin: 0 auto; }
+  .text-sage { color: var(--sage); }
+  footer { background: var(--charcoal); color: rgba(255,255,255,0.7); padding: 64px 0 32px; }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 48px; }
+  .footer-brand .logo { color: #fff; margin-bottom: 14px; }
+  .footer-brand .logo-icon { background: var(--sage); }
+  .footer-brand p { font-size: 14px; line-height: 1.65; max-width: 240px; }
+  .footer-col h4 { font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 16px; }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .footer-col ul li a { font-size: 14px; color: rgba(255,255,255,0.6); transition: color var(--transition); }
+  .footer-col ul li a:hover { color: #fff; }
+  .footer-bottom { border-top: 1px solid rgba(255,255,255,0.08); padding-top: 28px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+  .footer-badges { display: flex; gap: 10px; margin-top: 20px; }
+  .footer-badge { background: rgba(255,255,255,0.08); border-radius: 8px; padding: 8px 14px; font-size: 12px; color: rgba(255,255,255,0.6); display: flex; align-items: center; gap: 6px; cursor: pointer; transition: background var(--transition); }
+  .footer-badge:hover { background: rgba(255,255,255,0.14); }
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--charcoal); color: #fff; padding: 14px 20px; border-radius: var(--radius-sm); font-size: 14px; display: flex; align-items: center; gap: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.2); transform: translateY(80px); opacity: 0; transition: all var(--transition); z-index: 1000; }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .landing-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 64px; }
+  .landing-step { text-align: center; padding: 40px 24px; background: var(--warm-white); border-radius: var(--radius); border: 1px solid var(--border); position: relative; transition: all var(--transition); }
+  .landing-step:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(30,36,25,0.08); }
+  .landing-step-arrow { position: absolute; top: 50%; right: -20px; transform: translateY(-50%); color: var(--muted); font-size: 24px; z-index: 1; }
+  .landing-step:last-child .landing-step-arrow { display: none; }
+  .step-num-large { font-family: 'Fraunces', serif; font-size: 56px; font-weight: 600; color: var(--sage-mid); line-height: 1; margin-bottom: 12px; }
+  .landing-step h3 { font-size: 18px; margin-bottom: 8px; color: var(--charcoal); }
+  .landing-step p { font-size: 14px; color: var(--muted); }
+  .landing-step.clickable-step { cursor: pointer; border: 1.5px solid var(--sage-mid); }
+  .landing-step.clickable-step:hover { border-color: var(--sage); background: var(--sage-pale); }
+  .landing-step.clickable-step h3 { color: var(--sage); }
+  .try-it-tag { display: inline-block; background: var(--accent); color: #fff; font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 100px; margin-bottom: 8px; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  .animate-in { animation: fadeUp 0.6s cubic-bezier(0.4,0,0.2,1) both; }
+  .animate-in:nth-child(2) { animation-delay: 0.1s; }
+  .animate-in:nth-child(3) { animation-delay: 0.2s; }
+  .animate-in:nth-child(4) { animation-delay: 0.3s; }
+  .pulse-dot { width: 8px; height: 8px; background: #4ade80; border-radius: 50%; display: inline-block; animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: 0.6; } }
+
+  /* ─── PAYMENT MODAL ─── */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(30,36,25,0.55); backdrop-filter: blur(4px); z-index: 500; display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal { background: var(--warm-white); border-radius: var(--radius-lg); width: 100%; max-width: 480px; overflow: hidden; transform: translateY(20px) scale(0.97); transition: transform 0.3s cubic-bezier(0.4,0,0.2,1); }
+  .modal-overlay.open .modal { transform: translateY(0) scale(1); }
+  .modal-header { background: var(--sage); padding: 24px 28px; display: flex; align-items: center; justify-content: space-between; }
+  .modal-header h3 { color: #fff; font-size: 20px; }
+  .modal-close { background: rgba(255,255,255,0.2); border: none; color: #fff; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; transition: background var(--transition); }
+  .modal-close:hover { background: rgba(255,255,255,0.35); }
+  .modal-body { padding: 28px; }
+  .modal-step { display: none; }
+  .modal-step.active { display: block; }
+
+  /* Order summary strip */
+  .order-summary { background: var(--sage-pale); border-radius: var(--radius-sm); padding: 16px 18px; margin-bottom: 24px; display: flex; align-items: center; gap: 14px; }
+  .order-emoji { font-size: 32px; }
+  .order-info h4 { font-size: 15px; color: var(--charcoal); margin-bottom: 2px; }
+  .order-info p { font-size: 13px; color: var(--muted); }
+  .order-price { margin-left: auto; text-align: right; }
+  .order-price .now { font-family: 'Fraunces', serif; font-size: 22px; color: var(--sage); font-weight: 600; display: block; }
+  .order-price .was { font-size: 12px; color: var(--muted); text-decoration: line-through; }
+
+  /* Pickup selector */
+  .pickup-label { font-size: 13px; font-weight: 500; color: var(--mid); margin-bottom: 8px; display: block; }
+  .pickup-options { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
+  .pickup-btn { padding: 9px 16px; border-radius: 100px; font-size: 13px; font-weight: 500; border: 1.5px solid var(--border); background: transparent; color: var(--mid); cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all var(--transition); }
+  .pickup-btn.selected { background: var(--sage); color: #fff; border-color: var(--sage); }
+
+  /* qty */
+  .qty-row { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+  .qty-label { font-size: 13px; font-weight: 500; color: var(--mid); flex: 1; }
+  .qty-controls { display: flex; align-items: center; gap: 10px; }
+  .qty-btn { width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--border); background: transparent; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; color: var(--mid); transition: all var(--transition); }
+  .qty-btn:hover { background: var(--sage-pale); border-color: var(--sage); color: var(--sage); }
+  .qty-val { font-family: 'Fraunces', serif; font-size: 20px; color: var(--charcoal); min-width: 20px; text-align: center; }
+  .qty-total { font-size: 13px; color: var(--muted); }
+
+  /* Card input styles */
+  .card-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 0; }
+  .pay-input { width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--charcoal); background: var(--cream); outline: none; transition: border-color var(--transition); margin-bottom: 12px; }
+  .pay-input:focus { border-color: var(--sage); }
+  .pay-input::placeholder { color: var(--muted); }
+  .card-icons { display: flex; gap: 8px; margin-bottom: 16px; }
+  .card-icon { background: var(--sage-pale); border-radius: 6px; padding: 5px 10px; font-size: 11px; font-weight: 500; color: var(--sage); }
+  .secure-note { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-bottom: 20px; }
+  .modal-actions { display: flex; gap: 12px; }
+  .modal-btn-secondary { flex: 1; padding: 13px; border-radius: 100px; border: 1.5px solid var(--border); background: transparent; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500; color: var(--mid); cursor: pointer; transition: all var(--transition); }
+  .modal-btn-secondary:hover { background: var(--sage-pale); border-color: var(--sage); color: var(--sage); }
+  .modal-btn-primary { flex: 2; padding: 13px; border-radius: 100px; border: none; background: var(--sage); font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500; color: #fff; cursor: pointer; transition: all var(--transition); }
+  .modal-btn-primary:hover { background: var(--sage-light); transform: translateY(-1px); }
+  .modal-btn-accent { flex: 2; padding: 13px; border-radius: 100px; border: none; background: var(--accent); font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500; color: #fff; cursor: pointer; transition: all var(--transition); }
+  .modal-btn-accent:hover { background: #b5602f; }
+
+  /* confirmation step */
+  .confirm-icon { text-align: center; font-size: 56px; margin-bottom: 16px; }
+  .confirm-title { font-family: 'Fraunces', serif; font-size: 24px; color: var(--sage); text-align: center; margin-bottom: 8px; }
+  .confirm-sub { font-size: 15px; color: var(--muted); text-align: center; margin-bottom: 24px; line-height: 1.6; }
+  .confirm-details { background: var(--sage-pale); border-radius: var(--radius-sm); padding: 18px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 10px; }
+  .confirm-row { display: flex; justify-content: space-between; font-size: 14px; }
+  .confirm-row span:first-child { color: var(--muted); }
+  .confirm-row span:last-child { font-weight: 500; color: var(--charcoal); }
+  .progress-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 24px; }
+  .progress-step { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .progress-step.done { color: var(--sage); }
+  .progress-step.active { color: var(--charcoal); font-weight: 500; }
+  .prog-dot { width: 20px; height: 20px; border-radius: 50%; background: var(--border); display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; }
+  .progress-step.done .prog-dot { background: var(--sage); color: #fff; }
+  .progress-step.active .prog-dot { background: var(--charcoal); color: #fff; }
+  .prog-line { flex: 1; height: 1.5px; background: var(--border); }
+  .prog-line.done { background: var(--sage); }
+
+  @media (max-width: 900px) {
+    .nav-links, .nav-cta { display: none; }
+    .hamburger { display: flex; }
+    .hero-inner { grid-template-columns: 1fr; gap: 48px; }
+    .hero-visual { display: none; }
+    .hiw-grid { grid-template-columns: 1fr; }
+    .benefits-grid { grid-template-columns: 1fr 1fr; }
+    .testimonials-grid { grid-template-columns: 1fr; }
+    .partner-grid { grid-template-columns: 1fr; }
+    .impact-grid { grid-template-columns: 1fr 1fr; }
+    .mission-block { grid-template-columns: 1fr; }
+    .team-grid { grid-template-columns: 1fr 1fr; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .floating-card { display: none; }
+  }
+  @media (max-width: 600px) {
+    .section { padding: 64px 0; }
+    .benefits-grid { grid-template-columns: 1fr; }
+    .impact-grid { grid-template-columns: 1fr 1fr; }
+    .team-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .deals-grid { grid-template-columns: 1fr; }
+    .hero-stats { gap: 20px; }
+    .landing-steps { grid-template-columns: 1fr; }
+    .landing-step-arrow { display: none; }
+    .card-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <div class="nav-inner">
+      <div class="logo" onclick="navigate('home')" style="cursor:pointer;">
+        <div class="logo-icon">🌿</div>
+        EcoBite
+      </div>
+      <ul class="nav-links">
+        <li><a href="#" onclick="navigate('home');return false;">Home</a></li>
+        <li><a href="#" onclick="navigate('how');return false;">How It Works</a></li>
+        <li><a href="#" onclick="navigate('deals');return false;">Browse Deals</a></li>
+        <li><a href="#" onclick="navigate('partner');return false;">Partner With Us</a></li>
+        <li><a href="#" onclick="navigate('about');return false;">About</a></li>
+      </ul>
+      <div class="nav-cta">
+        <a class="btn btn-outline" href="#" onclick="navigate('deals');return false;">Browse Deals</a>
+        <a class="btn btn-primary" href="#" onclick="navigate('partner');return false;">Partner With Us</a>
+      </div>
+      <div class="hamburger" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#" onclick="navigate('home');return false;">Home</a>
+  <a href="#" onclick="navigate('how');return false;">How It Works</a>
+  <a href="#" onclick="navigate('deals');return false;">Browse Deals</a>
+  <a href="#" onclick="navigate('partner');return false;">Partner With Us</a>
+  <a href="#" onclick="navigate('about');return false;">About</a>
+  <a class="btn btn-primary" style="margin-top:8px;justify-content:center;" href="#" onclick="navigate('partner');return false;">Partner With Us</a>
+</div>
+
+<!-- ══ HOME ══ -->
+<div id="page-home" class="page active">
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-dots"></div>
+    <div class="container">
+      <div class="hero-inner">
+        <div>
+          <div class="hero-eyebrow"><span class="pulse-dot"></span> Now live in Melbourne</div>
+          <h1 class="hero-title">Save Food.<br>Save Money.<br><em>Reduce Waste.</em></h1>
+          <p class="hero-sub">EcoBite connects you with restaurants and cafés selling surplus food at up to 70% off — before it goes to waste.</p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary" href="#" onclick="navigate('deals');return false;">🍱 Browse Deals</a>
+            <a class="btn btn-outline" href="#" onclick="navigate('partner');return false;">Partner With Us</a>
+          </div>
+          <div class="hero-stats">
+            <div class="hero-stat"><strong>1.3B</strong><span>tonnes food wasted yearly</span></div>
+            <div class="hero-stat"><strong>70%</strong><span>off retail price</span></div>
+            <div class="hero-stat"><strong>50+</strong><span>partner venues (soon)</span></div>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="floating-card floating-card-1">
+            <div class="float-icon">♻️</div>
+            <div class="float-label">Meals saved today</div>
+            <div class="float-value">247</div>
+          </div>
+          <div class="phone-mockup">
+            <div class="phone-screen">
+              <div class="phone-header">
+                <div class="phone-logo">EcoBite</div>
+                <div class="phone-location">📍 Fitzroy</div>
+              </div>
+              <div class="phone-search">🔍 Search deals near you…</div>
+              <div class="phone-deal-card">
+                <div class="phone-deal-img">🥐</div>
+                <div class="phone-deal-body">
+                  <div class="phone-deal-name">Morning Pastry Box</div>
+                  <div class="phone-deal-meta">
+                    <div class="phone-deal-shop">Café Nero · 0.3km</div>
+                    <div class="phone-deal-price"><s>$18</s>$6</div>
+                  </div>
+                </div>
+              </div>
+              <div class="phone-deal-card">
+                <div class="phone-deal-img">🍜</div>
+                <div class="phone-deal-body">
+                  <div class="phone-deal-name">Tonkotsu Ramen Set</div>
+                  <div class="phone-deal-meta">
+                    <div class="phone-deal-shop">Wagami · 0.6km</div>
+                    <div class="phone-deal-price"><s>$22</s>$8</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="floating-card floating-card-2">
+            <div class="float-icon">💚</div>
+            <div class="float-label">CO₂ saved (kg)</div>
+            <div class="float-value">184kg</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="background:var(--warm-white); border-top:1px solid var(--border);">
+    <div class="container">
+      <div class="section-heading">
+        <div class="tag">Simple process</div>
+        <h2>How EcoBite Works</h2>
+        <p>From browse to bite in three simple steps — no food goes to waste, no wallet gets emptied.</p>
+      </div>
+      <div class="landing-steps">
+        <div class="landing-step">
+          <div class="landing-step-arrow">→</div>
+          <div class="step-num-large">01</div>
+          <div style="font-size:36px;margin-bottom:12px;">📍</div>
+          <h3>Browse nearby deals</h3>
+          <p>Find surplus food offers from restaurants and cafés near you, available today.</p>
+        </div>
+        <div class="landing-step clickable-step" onclick="openPaymentModal({name:'Morning Pastry Box',shop:'Café Nero',location:'Fitzroy',pickup:'7:00 – 10:00am',emoji:'🥐',price:6,was:18,qty:4})">
+          <div class="landing-step-arrow">→</div>
+          <div class="try-it-tag">Try it →</div>
+          <div class="step-num-large">02</div>
+          <div style="font-size:36px;margin-bottom:12px;">💳</div>
+          <h3>Order & pay in-app</h3>
+          <p>Reserve your discounted meal with a tap. Skip the queue — your order is ready to go.</p>
+        </div>
+        <div class="landing-step">
+          <div class="step-num-large">03</div>
+          <div style="font-size:36px;margin-bottom:12px;">🎉</div>
+          <h3>Pick up & enjoy</h3>
+          <p>Collect your food within the pickup window. Great meal, great price, great for the planet.</p>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:40px;">
+        <a class="btn btn-primary" href="#" onclick="navigate('how');return false;">Learn more →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-heading">
+        <div class="tag">Why EcoBite</div>
+        <h2>Good for you. <em class="text-sage">Good for the planet.</em></h2>
+        <p>We're building a food system where nothing goes to waste and everyone wins.</p>
+      </div>
+      <div class="benefits-grid">
+        <div class="benefit-card animate-in"><div class="benefit-icon">💰</div><h3>Save big on every meal</h3><p>Access quality food from your favourite venues at up to 70% off regular prices.</p></div>
+        <div class="benefit-card animate-in"><div class="benefit-icon">🌍</div><h3>Reduce food waste</h3><p>Every meal rescued means less CO₂, less landfill, and a healthier planet for all of us.</p></div>
+        <div class="benefit-card animate-in"><div class="benefit-icon">🏪</div><h3>Support local businesses</h3><p>Help Melbourne's cafés and restaurants recover costs and attract new customers.</p></div>
+        <div class="benefit-card animate-in"><div class="benefit-icon">📱</div><h3>Simple mobile experience</h3><p>Browse, order, and collect — all in a few taps. Fast, intuitive, and always updated.</p></div>
+        <div class="benefit-card animate-in"><div class="benefit-icon">⏱️</div><h3>Same-day pickups</h3><p>Deals refresh daily. Find today's surplus and collect within your chosen window.</p></div>
+        <div class="benefit-card animate-in"><div class="benefit-icon">🌿</div><h3>Track your impact</h3><p>See how many meals you've rescued and how much CO₂ you've saved with each order.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section testimonials-section">
+    <div class="container">
+      <div class="section-heading" style="color:#fff;">
+        <div class="tag" style="background:rgba(255,255,255,0.15);color:#fff;">Early adopters</div>
+        <h2 style="color:#fff;">What people are saying</h2>
+        <p style="color:rgba(255,255,255,0.7);">EcoBite is being tested with a pilot community across Fitzroy, Collingwood & Brunswick.</p>
+      </div>
+      <div class="testimonials-grid">
+        <div class="testimonial-card"><div class="stars">★★★★★</div><p class="testimonial-text">"I grabbed a $5 pastry box from my local café this morning — croissants, a slice, and a muffin. I would have paid $22 for that. Mind blown."</p><div class="testimonial-author"><div class="author-avatar">JM</div><div><div class="author-name">Jamie M.</div><div class="author-role">Student, Fitzroy</div></div></div></div>
+        <div class="testimonial-card"><div class="stars">★★★★★</div><p class="testimonial-text">"We list our end-of-day surplus every afternoon. We've stopped throwing out $60–80 worth of food daily and actually make some revenue from it."</p><div class="testimonial-author"><div class="author-avatar">SR</div><div><div class="author-name">Sofia R.</div><div class="author-role">Café owner, Collingwood</div></div></div></div>
+        <div class="testimonial-card"><div class="stars">★★★★★</div><p class="testimonial-text">"The environmental angle is what got me in. Every order tells me how much CO₂ I saved. It makes choosing EcoBite feel genuinely meaningful."</p><div class="testimonial-author"><div class="author-avatar">TL</div><div><div class="author-name">Tom L.</div><div class="author-role">Designer, Brunswick</div></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-sm">
+    <div class="container">
+      <div style="background:var(--sage-pale);border-radius:var(--radius-lg);padding:56px 48px;text-align:center;border:1px solid var(--sage-mid);">
+        <h2 style="font-size:clamp(26px,3vw,40px);margin-bottom:14px;">Ready to rescue your first meal?</h2>
+        <p style="color:var(--muted);font-size:17px;margin-bottom:32px;">Join the growing community of eco-conscious eaters across Melbourne.</p>
+        <div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;">
+          <a class="btn btn-primary" style="font-size:16px;padding:16px 32px;" href="#" onclick="navigate('deals');return false;">🍱 Browse Today's Deals</a>
+          <a class="btn btn-outline" style="font-size:16px;padding:16px 32px;" href="#">📲 Get the App</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ══ HOW IT WORKS ══ -->
+<div id="page-how" class="page">
+  <section class="section" style="padding-top:120px;">
+    <div class="container">
+      <div class="section-heading" style="margin-bottom:56px;">
+        <div class="tag">Simple & transparent</div>
+        <h2>How It Works</h2>
+        <p>Whether you're here to eat or to sell — EcoBite makes the process easy for everyone.</p>
+      </div>
+      <div class="hiw-grid">
+        <div class="hiw-panel">
+          <div class="hiw-panel-label">For customers</div>
+          <h3>Browse, order & enjoy</h3>
+          <div class="hiw-steps">
+            <div class="hiw-step">
+              <div class="step-num">1</div>
+              <div class="step-text"><h4>Browse deals near you</h4><p>Open EcoBite, set your location, and see today's surplus food listings from nearby venues — updated throughout the day.</p></div>
+            </div>
+            <div class="hiw-step step-clickable" onclick="openPaymentModal({name:'Morning Pastry Box',shop:'Café Nero',location:'Fitzroy',pickup:'7:00 – 10:00am',emoji:'🥐',price:6,was:18,qty:4})">
+              <div class="step-num">2</div>
+              <div class="step-text"><h4>Pick a deal & reserve <span style="font-size:11px;background:var(--accent);color:#fff;padding:2px 8px;border-radius:100px;font-family:DM Sans,sans-serif;font-weight:500;">Try it</span></h4><p>Choose what looks good, tap to reserve, and pay securely through the app. Your order is instantly confirmed.</p></div>
+            </div>
+            <div class="hiw-step">
+              <div class="step-num">3</div>
+              <div class="step-text"><h4>Head in & collect</h4><p>Show your order confirmation at the venue during the pickup window. Grab your food and go — no waiting, no fuss.</p></div>
+            </div>
+            <div class="hiw-step">
+              <div class="step-num">4</div>
+              <div class="step-text"><h4>Track your impact</h4><p>See your personal food waste saved and CO₂ rescued with every purchase. Small choices, big difference.</p></div>
+            </div>
+          </div>
+          <div style="margin-top:32px;">
+            <a class="btn btn-primary" href="#" onclick="navigate('deals');return false;">Browse Today's Deals →</a>
+          </div>
+        </div>
+        <div class="hiw-panel accent">
+          <div class="hiw-panel-label">For businesses</div>
+          <h3>List surplus & earn more</h3>
+          <div class="hiw-steps">
+            <div class="hiw-step"><div class="step-num">1</div><div class="step-text"><h4>Create your listing</h4><p>Sign up as a business partner. Each day, upload your surplus items — name, quantity, price, and pickup window — in under 2 minutes.</p></div></div>
+            <div class="hiw-step"><div class="step-num">2</div><div class="step-text"><h4>Customers reserve & pay</h4><p>EcoBite users browse your listing and reserve. Payment is handled automatically — no cash, no chasing invoices.</p></div></div>
+            <div class="hiw-step"><div class="step-num">3</div><div class="step-text"><h4>Hand over & earn</h4><p>Customers collect during the pickup window. Funds hit your account within 48 hours. No wasted stock, extra revenue.</p></div></div>
+            <div class="hiw-step"><div class="step-num">4</div><div class="step-text"><h4>Grow your reputation</h4><p>Eco-conscious customers discover and return to businesses that care. Build loyalty while doing good.</p></div></div>
+          </div>
+          <div style="margin-top:32px;"><a class="btn btn-accent" href="#" onclick="navigate('partner');return false;">Partner With Us →</a></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:48px;">
+        <div style="background:var(--warm-white);border:1px solid var(--border);border-radius:var(--radius);padding:28px;"><div style="font-size:32px;margin-bottom:12px;">🔒</div><h3 style="font-size:17px;margin-bottom:8px;">Secure payments</h3><p style="font-size:14px;color:var(--muted);">All transactions are encrypted and processed securely. Businesses receive payouts within 48 hours.</p></div>
+        <div style="background:var(--warm-white);border:1px solid var(--border);border-radius:var(--radius);padding:28px;"><div style="font-size:32px;margin-bottom:12px;">📲</div><h3 style="font-size:17px;margin-bottom:8px;">Real-time updates</h3><p style="font-size:14px;color:var(--muted);">Deals update throughout the day. If a deal sells out, it's removed instantly so customers always see live availability.</p></div>
+        <div style="background:var(--warm-white);border:1px solid var(--border);border-radius:var(--radius);padding:28px;"><div style="font-size:32px;margin-bottom:12px;">💚</div><h3 style="font-size:17px;margin-bottom:8px;">Impact tracking</h3><p style="font-size:14px;color:var(--muted);">We calculate the CO₂ and water savings from every transaction. Businesses receive monthly sustainability reports.</p></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ══ BROWSE DEALS ══ -->
+<div id="page-deals" class="page">
+  <section class="section" style="padding-top:120px;">
+    <div class="container">
+      <div style="margin-bottom:40px;">
+        <div class="tag">Melbourne · Updated just now</div>
+        <h2 style="font-size:clamp(28px,3.5vw,44px);margin-bottom:10px;">Today's <em class="text-sage">Surplus Deals</em></h2>
+        <p style="color:var(--muted);">Grab quality food from local venues at up to 70% off — before it goes to waste.</p>
+      </div>
+      <div class="deals-toolbar">
+        <input class="deals-search" type="text" placeholder="🔍  Search by food or venue…" id="dealsSearch" oninput="filterDeals()">
+        <button class="filter-chip active" onclick="setFilter(this,'all')">All</button>
+        <button class="filter-chip" onclick="setFilter(this,'bakery')">Bakery</button>
+        <button class="filter-chip" onclick="setFilter(this,'cafe')">Café</button>
+        <button class="filter-chip" onclick="setFilter(this,'restaurant')">Restaurant</button>
+        <button class="filter-chip" onclick="setFilter(this,'vegan')">Vegan</button>
+      </div>
+      <div class="deals-grid" id="dealsGrid"></div>
+      <div id="dealsEmpty" style="display:none;text-align:center;padding:64px 0;color:var(--muted);"><div style="font-size:48px;margin-bottom:12px;">🍃</div><h3 style="font-size:20px;color:var(--mid);margin-bottom:8px;">No deals match that search</h3><p>Try adjusting your filter or search term.</p></div>
+    </div>
+  </section>
+</div>
+
+<!-- ══ PARTNER ══ -->
+<div id="page-partner" class="page">
+  <section class="section" style="padding-top:120px;">
+    <div class="container">
+      <div class="section-heading" style="margin-bottom:0;">
+        <div class="tag">Join the movement</div>
+        <h2>Partner With <em class="text-sage">EcoBite</em></h2>
+        <p>Turn your surplus into revenue. Attract eco-conscious customers. Reduce waste for good.</p>
+      </div>
+      <div class="partner-grid">
+        <div>
+          <div class="partner-benefits">
+            <div class="partner-benefit"><div class="pb-icon">💵</div><div class="pb-text"><h4>Extra revenue from surplus</h4><p>Recover costs on food that would otherwise be discarded. Every sale is pure margin recovery.</p></div></div>
+            <div class="partner-benefit"><div class="pb-icon">👥</div><div class="pb-text"><h4>Attract new customers</h4><p>EcoBite users who discover you often become regular full-price customers. Great first impression at a fraction of the price.</p></div></div>
+            <div class="partner-benefit"><div class="pb-icon">🌿</div><div class="pb-text"><h4>Reduce your waste footprint</h4><p>Demonstrate your sustainability commitment with verifiable monthly impact reports to share with your community.</p></div></div>
+            <div class="partner-benefit"><div class="pb-icon">📊</div><div class="pb-text"><h4>Simple dashboard & analytics</h4><p>See what sells, when, and how much you've recovered. Listings take under 2 minutes to create.</p></div></div>
+            <div style="background:var(--sage-pale);border-radius:var(--radius);padding:24px;border:1px solid var(--sage-mid);"><p style="font-size:13px;color:var(--muted);margin-bottom:8px;">Commission structure</p><p style="font-size:18px;font-weight:500;color:var(--sage);">15% per transaction</p><p style="font-size:13px;color:var(--muted);margin-top:4px;">No monthly fees. No setup cost. Pay only when you sell.</p></div>
+          </div>
+        </div>
+        <div class="form-card">
+          <h3>Register your business</h3>
+          <div id="partnerForm">
+            <div class="form-group"><label>Business name</label><input type="text" placeholder="e.g. The Corner Café" id="biz-name"></div>
+            <div class="form-group"><label>Email address</label><input type="email" placeholder="hello@yourvenue.com.au" id="biz-email"></div>
+            <div class="form-group"><label>Business type</label><select id="biz-type"><option value="">Select type…</option><option>Café</option><option>Restaurant</option><option>Bakery</option><option>Food truck</option><option>Supermarket / Deli</option><option>Other</option></select></div>
+            <div class="form-group"><label>Suburb / Location</label><input type="text" placeholder="e.g. Fitzroy, Melbourne" id="biz-location"></div>
+            <div class="form-group"><label>Tell us about your surplus</label><textarea rows="3" placeholder="What kind of food do you typically have as surplus? How often?" id="biz-message"></textarea></div>
+            <button class="btn btn-accent" style="width:100%;justify-content:center;font-size:15px;padding:16px;" onclick="submitPartner()">Submit Application →</button>
+          </div>
+          <div class="form-success" id="partnerSuccess"><div class="success-icon">✅</div><h3>Application received!</h3><p style="color:var(--muted);margin-top:8px;">We'll be in touch within 2 business days to get you set up on EcoBite.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ══ ABOUT ══ -->
+<div id="page-about" class="page">
+  <section class="section" style="padding-top:120px;">
+    <div class="container">
+      <div class="about-hero">
+        <div class="tag">Our mission</div>
+        <h2>Fighting food waste, one meal at a time.</h2>
+        <p>Australia wastes 7.6 million tonnes of food every year. EcoBite is here to change that — starting in Melbourne.</p>
+      </div>
+      <div class="impact-grid">
+        <div class="impact-card"><div class="impact-num">7.6M</div><div class="impact-label">tonnes wasted in Australia yearly</div></div>
+        <div class="impact-card"><div class="impact-num">$36B</div><div class="impact-label">economic cost of food waste</div></div>
+        <div class="impact-card"><div class="impact-num">3%</div><div class="impact-label">of Australia's greenhouse emissions</div></div>
+        <div class="impact-card"><div class="impact-num">50%</div><div class="impact-label">of food waste is preventable</div></div>
+      </div>
+      <div class="mission-block">
+        <div>
+          <h3>Why we built EcoBite</h3>
+          <p>Every day, Melbourne's restaurants and cafés discard enormous quantities of perfectly edible food — not because of quality issues, but simply because of timing, over-ordering, or unsold inventory at closing.</p>
+          <p>EcoBite was founded in 2024 with a simple belief: connecting that surplus with people who want it is good for businesses, good for consumers, and good for the environment. No charity, no handouts — just smart redistribution through technology.</p>
+          <p>We're starting with Melbourne and building toward a national platform. Every meal rescued is a data point proving that profitability and sustainability aren't at odds — they're allies.</p>
+          <a class="btn btn-primary" style="margin-top:8px;" href="#" onclick="navigate('partner');return false;">Join us →</a>
+        </div>
+        <div class="mission-visual">🌱<div style="font-size:16px;margin-top:16px;color:var(--sage);font-weight:500;">Growing something good</div><div style="font-size:13px;color:var(--muted);margin-top:6px;">Melbourne → Australia → Beyond</div></div>
+      </div>
+      <div class="team-section">
+        <h3>The founding team</h3>
+        <div class="team-grid">
+          <div class="team-card"><div class="team-avatar">AK</div><div class="team-name">Anika Kapoor</div><div class="team-role">Co-founder & CEO</div><p style="font-size:13px;color:var(--muted);margin-top:10px;">Former sustainability lead at a Melbourne hospitality group. Obsessed with systems thinking and food supply chains.</p></div>
+          <div class="team-card"><div class="team-avatar">JP</div><div class="team-name">James Park</div><div class="team-role">Co-founder & CTO</div><p style="font-size:13px;color:var(--muted);margin-top:10px;">Ex-Atlassian engineer. Built marketplaces at scale. Believes good tech should solve real, tangible problems.</p></div>
+          <div class="team-card"><div class="team-avatar">ML</div><div class="team-name">Maya Liu</div><div class="team-role">Head of Partnerships</div><p style="font-size:13px;color:var(--muted);margin-top:10px;">10 years in hospitality, then pivoted to climate tech. She's the reason Melbourne's best cafés trust us.</p></div>
+        </div>
+      </div>
+      <div style="background:var(--sage);border-radius:var(--radius-lg);padding:56px;text-align:center;margin-top:64px;">
+        <h2 style="color:#fff;font-size:clamp(24px,3vw,40px);margin-bottom:14px;">Be part of the solution</h2>
+        <p style="color:rgba(255,255,255,0.8);font-size:17px;margin-bottom:32px;">Whether you eat, run a business, or just care about the planet — there's a place for you in EcoBite.</p>
+        <div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;">
+          <a class="btn" style="background:#fff;color:var(--sage);font-size:15px;padding:14px 28px;" href="#" onclick="navigate('deals');return false;">Browse Deals</a>
+          <a class="btn" style="background:rgba(255,255,255,0.15);color:#fff;border:1.5px solid rgba(255,255,255,0.3);font-size:15px;padding:14px 28px;" href="#" onclick="navigate('partner');return false;">Partner With Us</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo"><div class="logo-icon">🌿</div>EcoBite</div>
+        <p>Connecting Melbourne's restaurants and cafés with conscious consumers to reduce food waste — one discounted meal at a time.</p>
+        <div class="footer-badges"><div class="footer-badge">🍎 App Store</div><div class="footer-badge">▶ Google Play</div></div>
+      </div>
+      <div class="footer-col"><h4>Product</h4><ul><li><a href="#" onclick="navigate('deals');return false;">Browse Deals</a></li><li><a href="#" onclick="navigate('how');return false;">How It Works</a></li><li><a href="#">Download the App</a></li><li><a href="#">Impact Tracker</a></li></ul></div>
+      <div class="footer-col"><h4>Business</h4><ul><li><a href="#" onclick="navigate('partner');return false;">Partner With Us</a></li><li><a href="#">Business Dashboard</a></li><li><a href="#">Pricing</a></li><li><a href="#">Success Stories</a></li></ul></div>
+      <div class="footer-col"><h4>Company</h4><ul><li><a href="#" onclick="navigate('about');return false;">About Us</a></li><li><a href="#">Blog</a></li><li><a href="#">Press</a></li><li><a href="mailto:hello@ecobite.com.au">hello@ecobite.com.au</a></li></ul></div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2024 EcoBite Pty Ltd · Melbourne, Australia</span>
+      <div style="display:flex;gap:20px;"><a href="#" style="color:rgba(255,255,255,0.4);font-size:13px;">Privacy Policy</a><a href="#" style="color:rgba(255,255,255,0.4);font-size:13px;">Terms of Service</a></div>
+    </div>
+  </div>
+</footer>
+
+<!-- ══ PAYMENT MODAL ══ -->
+<div class="modal-overlay" id="paymentModal" onclick="handleOverlayClick(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">Reserve your meal</h3>
+      <button class="modal-close" onclick="closePaymentModal()">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- Progress -->
+      <div class="progress-bar" id="progressBar">
+        <div class="progress-step active" id="prog1"><div class="prog-dot">1</div><span>Your order</span></div>
+        <div class="prog-line" id="line1"></div>
+        <div class="progress-step" id="prog2"><div class="prog-dot">2</div><span>Payment</span></div>
+        <div class="prog-line" id="line2"></div>
+        <div class="progress-step" id="prog3"><div class="prog-dot">3</div><span>Confirmed</span></div>
+      </div>
+
+      <!-- Step 1: Order details -->
+      <div class="modal-step active" id="step1">
+        <div class="order-summary" id="orderSummary">
+          <div class="order-emoji" id="orderEmoji">🥐</div>
+          <div class="order-info">
+            <h4 id="orderName">Morning Pastry Box</h4>
+            <p id="orderShop">Café Nero · Fitzroy</p>
+          </div>
+          <div class="order-price">
+            <span class="now" id="orderPriceNow">$6</span>
+            <span class="was" id="orderPriceWas">was $18</span>
+          </div>
+        </div>
+
+        <span class="pickup-label">Select pickup time</span>
+        <div class="pickup-options" id="pickupOptions"></div>
+
+        <div class="qty-row">
+          <span class="qty-label">Quantity</span>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="changeQty(-1)">−</button>
+            <span class="qty-val" id="qtyVal">1</span>
+            <button class="qty-btn" onclick="changeQty(1)">+</button>
+          </div>
+          <span class="qty-total" id="qtyTotal">Total: $6</span>
+        </div>
+
+        <div style="font-size:13px;color:var(--muted);background:var(--sage-pale);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:20px;">
+          ♻️ Rescuing this meal saves approx. <strong style="color:var(--sage);">0.8kg of CO₂</strong> per item
+        </div>
+
+        <div class="modal-actions">
+          <button class="modal-btn-secondary" onclick="closePaymentModal()">Cancel</button>
+          <button class="modal-btn-primary" onclick="goToStep(2)">Continue to Payment →</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Payment -->
+      <div class="modal-step" id="step2">
+        <div class="order-summary" style="margin-bottom:20px;">
+          <div class="order-emoji" id="orderEmoji2">🥐</div>
+          <div class="order-info">
+            <h4 id="orderName2">Morning Pastry Box</h4>
+            <p id="orderTotal2" style="color:var(--sage);font-weight:500;">$6.00</p>
+          </div>
+        </div>
+
+        <div class="card-icons">
+          <div class="card-icon">VISA</div>
+          <div class="card-icon">MC</div>
+          <div class="card-icon">AMEX</div>
+          <div class="card-icon" style="background:var(--accent-light);color:var(--accent);">PAYPAL</div>
+        </div>
+
+        <input class="pay-input" type="text" placeholder="Cardholder name" id="cardName" maxlength="60">
+        <input class="pay-input" type="text" placeholder="Card number" id="cardNum" maxlength="19" oninput="formatCard(this)">
+        <div class="card-row">
+          <input class="pay-input" type="text" placeholder="MM / YY" id="cardExp" maxlength="7" oninput="formatExp(this)" style="margin-bottom:0;">
+          <input class="pay-input" type="text" placeholder="CVV" id="cardCvv" maxlength="4" style="margin-bottom:0;">
+        </div>
+
+        <div class="secure-note" style="margin-top:12px;">
+          🔒 <span>Your payment details are encrypted and never stored</span>
+        </div>
+
+        <div class="modal-actions">
+          <button class="modal-btn-secondary" onclick="goToStep(1)">← Back</button>
+          <button class="modal-btn-accent" onclick="processPayment()" id="payBtn">Pay now</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Confirmation -->
+      <div class="modal-step" id="step3">
+        <div class="confirm-icon">✅</div>
+        <div class="confirm-title">You're all set!</div>
+        <div class="confirm-sub" id="confirmSub">Your order has been reserved and payment processed. See you at pickup!</div>
+        <div class="confirm-details" id="confirmDetails"></div>
+        <button class="modal-btn-primary" style="width:100%;padding:14px;" onclick="closePaymentModal()">Done — see you there 🎉</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toastMsg"></span></div>
+
+<script>
+const DEALS = [
+  { id:1, name:"Morning Pastry Box", shop:"Café Nero", type:"cafe", tags:["bakery","cafe"], emoji:"🥐", bg:"#e8f0e9", price:6, was:18, pickup:"7:00 – 10:00am", location:"Fitzroy", qty:4, saved:67 },
+  { id:2, name:"Tonkotsu Ramen Set", shop:"Wagami Ramen", type:"restaurant", tags:["restaurant"], emoji:"🍜", bg:"#fdebd0", price:8, was:22, pickup:"2:00 – 5:00pm", location:"Collingwood", qty:3, saved:64 },
+  { id:3, name:"Sourdough Loaves × 2", shop:"Baker & Spice", type:"bakery", tags:["bakery","vegan"], emoji:"🍞", bg:"#f9e8d0", price:5, was:14, pickup:"3:00 – 6:00pm", location:"Fitzroy", qty:6, saved:64 },
+  { id:4, name:"Vegan Mezze Platter", shop:"Green Bowl Co.", type:"restaurant", tags:["restaurant","vegan"], emoji:"🥗", bg:"#d5f0dc", price:9, was:28, pickup:"1:00 – 4:00pm", location:"Northcote", qty:2, saved:68 },
+  { id:5, name:"Sushi Pack (12pcs)", shop:"Yuki Sushi", type:"restaurant", tags:["restaurant"], emoji:"🍣", bg:"#e0ecf8", price:10, was:26, pickup:"5:00 – 7:30pm", location:"Richmond", qty:5, saved:62 },
+  { id:6, name:"Barista Coffee & Cake", shop:"The Junction Café", type:"cafe", tags:["cafe"], emoji:"☕", bg:"#fce8dc", price:7, was:19, pickup:"2:00 – 4:00pm", location:"Brunswick", qty:3, saved:63 },
+  { id:7, name:"Croissant Dozen Box", shop:"Maison du Pain", type:"bakery", tags:["bakery"], emoji:"🥐", bg:"#fff0d5", price:11, was:32, pickup:"8:00 – 11:00am", location:"South Yarra", qty:2, saved:66 },
+  { id:8, name:"Indian Thali Box", shop:"Spice Route", type:"restaurant", tags:["restaurant","vegan"], emoji:"🍛", bg:"#fdebd0", price:10, was:25, pickup:"3:00 – 6:00pm", location:"Preston", qty:4, saved:60 },
+  { id:9, name:"Smoothie Bowl Trio", shop:"Sunlit Health", type:"cafe", tags:["cafe","vegan"], emoji:"🥣", bg:"#d5f0dc", price:12, was:36, pickup:"10:00am – 12:30pm", location:"Prahran", qty:2, saved:67 },
+];
+
+let activeFilter = 'all';
+let currentDeal = null;
+let selectedPickup = '';
+let qty = 1;
+
+function renderDeals(list) {
+  const grid = document.getElementById('dealsGrid');
+  const empty = document.getElementById('dealsEmpty');
+  grid.innerHTML = '';
+  if (!list.length) { empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  list.forEach(d => {
+    const card = document.createElement('div');
+    card.className = 'deal-card';
+    card.innerHTML = `
+      <div class="deal-img" style="background:${d.bg};">${d.emoji}<div class="deal-badge">-${d.saved}%</div></div>
+      <div class="deal-body">
+        <div class="deal-name">${d.name}</div>
+        <div class="deal-shop">📍 ${d.shop} · ${d.location}</div>
+        <div class="deal-meta">
+          <div class="deal-meta-item">⏱ ${d.pickup}</div>
+          <div class="deal-meta-item">📦 ${d.qty} left</div>
+        </div>
+        <div class="deal-footer">
+          <div class="deal-price">
+            <span class="deal-price-now">$${d.price}</span>
+            <span class="deal-price-was">$${d.was}</span>
+          </div>
+          <button class="deal-btn" onclick="openPaymentModal(${JSON.stringify(d).replace(/"/g,'&quot;')})">Reserve</button>
+        </div>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+function filterDeals() {
+  const q = document.getElementById('dealsSearch').value.toLowerCase();
+  let list = DEALS;
+  if (activeFilter !== 'all') list = list.filter(d => d.tags.includes(activeFilter));
+  if (q) list = list.filter(d => d.name.toLowerCase().includes(q) || d.shop.toLowerCase().includes(q) || d.location.toLowerCase().includes(q));
+  renderDeals(list);
+}
+
+function setFilter(btn, type) {
+  activeFilter = type;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  filterDeals();
+}
+
+// Payment modal
+function openPaymentModal(deal) {
+  currentDeal = deal;
+  qty = 1;
+  selectedPickup = '';
+
+  // Populate step 1
+  document.getElementById('orderEmoji').textContent = deal.emoji;
+  document.getElementById('orderEmoji2').textContent = deal.emoji;
+  document.getElementById('orderName').textContent = deal.name;
+  document.getElementById('orderName2').textContent = deal.name;
+  document.getElementById('orderShop').textContent = deal.shop + ' · ' + deal.location;
+  document.getElementById('orderPriceNow').textContent = '$' + deal.price;
+  document.getElementById('orderPriceWas').textContent = 'was $' + deal.was;
+  document.getElementById('qtyVal').textContent = '1';
+  document.getElementById('qtyTotal').textContent = 'Total: $' + deal.price;
+  document.getElementById('orderTotal2').textContent = '$' + deal.price.toFixed(2);
+
+  // Build pickup time slots
+  const opts = document.getElementById('pickupOptions');
+  opts.innerHTML = '';
+  const slots = generateSlots(deal.pickup);
+  slots.forEach((s, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'pickup-btn' + (i === 0 ? ' selected' : '');
+    btn.textContent = s;
+    btn.onclick = () => { document.querySelectorAll('.pickup-btn').forEach(b => b.classList.remove('selected')); btn.classList.add('selected'); selectedPickup = s; };
+    if (i === 0) selectedPickup = s;
+    opts.appendChild(btn);
+  });
+
+  // Reset form
+  ['cardName','cardNum','cardExp','cardCvv'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  goToStep(1, true);
+  document.getElementById('paymentModal').classList.add('open');
+}
+
+function generateSlots(range) {
+  return [range, 'Earliest available', 'Any time in window'];
+}
+
+function closePaymentModal() {
+  document.getElementById('paymentModal').classList.remove('open');
+}
+
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('paymentModal')) closePaymentModal();
+}
+
+function changeQty(delta) {
+  const max = currentDeal ? currentDeal.qty : 5;
+  qty = Math.max(1, Math.min(max, qty + delta));
+  document.getElementById('qtyVal').textContent = qty;
+  const total = (currentDeal.price * qty).toFixed(2);
+  document.getElementById('qtyTotal').textContent = 'Total: $' + total;
+  document.getElementById('orderTotal2').textContent = '$' + total;
+}
+
+function goToStep(n, silent) {
+  [1,2,3].forEach(i => {
+    document.getElementById('step'+i).classList.toggle('active', i === n);
+    const prog = document.getElementById('prog'+i);
+    prog.classList.remove('done','active');
+    if (i < n) prog.classList.add('done');
+    else if (i === n) prog.classList.add('active');
+    if (i < 3) {
+      const line = document.getElementById('line'+i);
+      line.classList.toggle('done', i < n);
+    }
+    const dot = prog.querySelector('.prog-dot');
+    if (i < n) dot.textContent = '✓';
+    else dot.textContent = i;
+  });
+  const titles = ['Reserve your meal', 'Payment details', 'Order confirmed!'];
+  document.getElementById('modalTitle').textContent = titles[n-1];
+}
+
+function formatCard(el) {
+  let v = el.value.replace(/\D/g,'').substring(0,16);
+  el.value = v.replace(/(.{4})/g,'$1 ').trim();
+}
+
+function formatExp(el) {
+  let v = el.value.replace(/\D/g,'');
+  if (v.length >= 2) v = v.substring(0,2) + ' / ' + v.substring(2,4);
+  el.value = v;
+}
+
+function processPayment() {
+  const name = document.getElementById('cardName').value.trim();
+  const num = document.getElementById('cardNum').value.replace(/\s/g,'');
+  const exp = document.getElementById('cardExp').value.trim();
+  const cvv = document.getElementById('cardCvv').value.trim();
+  if (!name) { showToast('⚠️ Please enter the cardholder name.'); return; }
+  if (num.length < 16) { showToast('⚠️ Please enter a valid 16-digit card number.'); return; }
+  if (exp.length < 4) { showToast('⚠️ Please enter a valid expiry date.'); return; }
+  if (cvv.length < 3) { showToast('⚠️ Please enter your CVV.'); return; }
+
+  const btn = document.getElementById('payBtn');
+  btn.textContent = 'Processing…';
+  btn.disabled = true;
+
+  setTimeout(() => {
+    btn.textContent = 'Pay now';
+    btn.disabled = false;
+    const orderRef = 'EB-' + Math.random().toString(36).substring(2,8).toUpperCase();
+    const total = (currentDeal.price * qty).toFixed(2);
+    document.getElementById('confirmSub').textContent =
+      'Your ' + currentDeal.name + ' is reserved at ' + currentDeal.shop + '. Show this confirmation on arrival.';
+    document.getElementById('confirmDetails').innerHTML = `
+      <div class="confirm-row"><span>Order ref</span><span>${orderRef}</span></div>
+      <div class="confirm-row"><span>Item</span><span>${currentDeal.name} × ${qty}</span></div>
+      <div class="confirm-row"><span>Venue</span><span>${currentDeal.shop}, ${currentDeal.location}</span></div>
+      <div class="confirm-row"><span>Pickup window</span><span>${selectedPickup}</span></div>
+      <div class="confirm-row"><span>Total paid</span><span style="color:var(--sage);font-weight:600;">$${total}</span></div>
+      <div class="confirm-row"><span>CO₂ saved</span><span style="color:var(--sage);">~${(0.8*qty).toFixed(1)}kg ♻️</span></div>
+    `;
+    goToStep(3);
+  }, 1400);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+function submitPartner() {
+  const name = document.getElementById('biz-name').value.trim();
+  const email = document.getElementById('biz-email').value.trim();
+  if (!name || !email) { showToast('⚠️ Please fill in your business name and email.'); return; }
+  document.getElementById('partnerForm').style.display = 'none';
+  document.getElementById('partnerSuccess').style.display = 'block';
+}
+
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.getElementById('mobileMenu').classList.remove('open');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (page === 'deals') filterDeals();
+}
+
+function toggleMenu() {
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+
+renderDeals(DEALS);
+</script>
+</body>
+</html>
